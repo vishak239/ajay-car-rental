@@ -50,26 +50,25 @@ export default function CarCard({ car, onBook }: { car: Car; onBook: (car: Car) 
           />
           <div className="absolute inset-0 bg-gradient-to-t from-carbon via-carbon/10 to-transparent" />
 
-          <div className="absolute left-4 top-4 flex items-center gap-2">
-            <span className="rounded-full border border-gold/40 bg-obsidian/70 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-gold backdrop-blur">
+          <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
+            <span className="whitespace-nowrap rounded-full border border-gold/40 bg-obsidian/70 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-gold backdrop-blur sm:px-3 sm:py-1 sm:text-[9px] sm:tracking-[0.2em]">
               {car.category}
             </span>
-          </div>
-
-          <span
-            className={`absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] backdrop-blur ${
-              car.available
-                ? "border border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                : "border border-white/15 bg-black/60 text-white/60"
-            }`}
-          >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                car.available ? "bg-emerald-400" : "bg-white/50"
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] backdrop-blur sm:px-3 sm:py-1 sm:text-[9px] sm:tracking-[0.16em] ${
+                car.available
+                  ? "border border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
+                  : "border border-white/15 bg-black/60 text-white/60"
               }`}
-            />
-            {car.available ? "Available" : "Booked"}
-          </span>
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  car.available ? "bg-emerald-400" : "bg-white/50"
+                }`}
+              />
+              {car.available ? "Available" : "Booked"}
+            </span>
+          </div>
 
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent opacity-0 transition group-hover:opacity-100" />
         </div>
