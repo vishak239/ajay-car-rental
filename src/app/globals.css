@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --gold: #f59e0b;
+  --obsidian: #070709;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--obsidian);
+  color: #f5f5f7;
+  font-feature-settings: "ss01" 1, "cv11" 1;
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgba(245, 158, 11, 0.85);
+  color: #070709;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+::-webkit-scrollbar-thumb {
+  background: #26262e;
+  border-radius: 999px;
+  border: 2px solid #070709;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-ultra text-gold sm:text-[11px];
+  }
+
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-8 bg-gold/70;
+  }
+
+  .display-xl {
+    @apply font-display text-[clamp(3rem,9vw,8.5rem)] font-normal uppercase leading-[0.86] tracking-[0.01em];
+  }
+
+  .display-lg {
+    @apply font-display text-[clamp(2.4rem,6vw,5.2rem)] font-normal uppercase leading-[0.9];
+  }
+
+  .display-md {
+    @apply font-display text-[clamp(1.8rem,3.4vw,3rem)] font-normal uppercase leading-[0.95];
+  }
+
+  .body-muted {
+    @apply text-[15px] leading-relaxed text-smoke;
+  }
+
+  .btn-gold {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gold px-7 py-3.5 text-[12px] font-bold uppercase tracking-[0.18em] text-obsidian transition-all duration-300 hover:shadow-[0_18px_50px_-12px_rgba(245,158,11,0.75)];
+  }
+
+  .btn-ghost {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 py-3.5 text-[12px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur transition-all duration-300 hover:border-gold/60 hover:text-gold;
+  }
+
+  .glass {
+    @apply border border-white/[0.07] bg-white/[0.03] backdrop-blur-xl;
+  }
+
+  .hairline {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent;
+  }
+
+  .gold-text {
+    @apply bg-gold-sheen bg-clip-text text-transparent;
+  }
+
+  .card-lux {
+    @apply relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-carbon;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-gold/70 focus:ring-2 focus:ring-gold/15;
+  }
+
+  .label-xs {
+    @apply mb-2 block text-[10px] font-semibold uppercase tracking-[0.22em] text-smoke;
+  }
+}
+
+@layer utilities {
+  .text-shadow-lux {
+    text-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+  }
+
+  .noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
