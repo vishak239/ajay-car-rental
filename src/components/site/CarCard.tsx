@@ -6,7 +6,15 @@ import { ArrowUpRight, Fuel, Gauge, Users } from "lucide-react";
 import { carImageUrl, type Car } from "@/lib/cars";
 import { formatINR } from "@/lib/format";
 
-export default function CarCard({ car, onBook }: { car: Car; onBook: (car: Car) => void }) {
+export default function CarCard({
+  car,
+  onBook,
+  dealIn = true,
+}: {
+  car: Car;
+  onBook: (car: Car) => void;
+  dealIn?: boolean;
+}) {
   const rotateX = useSpring(0, { stiffness: 160, damping: 18 });
   const rotateY = useSpring(0, { stiffness: 160, damping: 18 });
 
@@ -26,8 +34,9 @@ export default function CarCard({ car, onBook }: { car: Car; onBook: (car: Car) 
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 26 }}
-      animate={{ opacity: 1, y: 0 }}
+      data-deal
+      initial={dealIn ? { opacity: 0, y: 26 } : false}
+      animate={dealIn ? { opacity: 1, y: 0 } : undefined}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="perspective-1000"

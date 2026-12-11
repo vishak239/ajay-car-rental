@@ -6,6 +6,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, type Car, type CarCategory } from "@/lib/cars";
 import { useCars } from "@/components/providers/CarsProvider";
 import CarCard from "./CarCard";
+import HeroScroll from "./HeroScroll";
 
 export default function Fleet({ onBook }: { onBook: (car: Car) => void }) {
   const { cars } = useCars();
@@ -24,7 +25,7 @@ export default function Fleet({ onBook }: { onBook: (car: Car) => void }) {
   const availableCount = filtered.filter((car) => car.available).length;
 
   return (
-    <section id="fleet" className="relative overflow-hidden bg-obsidian py-24 sm:py-32">
+    <section id="fleet" className="relative bg-obsidian pt-24 sm:pt-32">
       <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 bg-radial-fade" />
       <div className="container-x relative">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -97,16 +98,23 @@ export default function Fleet({ onBook }: { onBook: (car: Car) => void }) {
           </div>
         </div>
 
-        <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((car) => (
-              <CarCard key={car.id} car={car} onBook={onBook} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+      </div>
 
-        {filtered.length === 0 && (
-          <div className="mt-16 flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 py-20 text-center">
+      <div className="relative mt-10">
+        <HeroScroll>
+          <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {filtered.map((car) => (
+                <CarCard key={car.id} car={car} onBook={onBook} dealIn={false} />
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </HeroScroll>
+      </div>
+
+      {filtered.length === 0 && (
+        <div className="container-x">
+          <div className="mt-4 flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 py-20 text-center">
             <div className="grid h-14 w-14 place-items-center rounded-full border border-gold/30 bg-gold/5">
               <Search size={20} className="text-gold" />
             </div>
@@ -124,8 +132,10 @@ export default function Fleet({ onBook }: { onBook: (car: Car) => void }) {
               Reset filters
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      <div className="pb-24 sm:pb-32" />
     </section>
   );
 }
