@@ -1,22 +1,31 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useRef } from "react";
+import { motion, useSpring } from "framer-motion";
 import { ArrowUpRight, Fuel, Gauge, Users } from "lucide-react";
-import { carImageUrl, type Car } from "@/lib/cars";
+import { carImageUrl, type Car, type SpotlightOrigin } from "@/lib/cars";
 import { formatINR } from "@/lib/format";
 
 export default function CarCard({
   car,
-  onBook,
+  onOpen,
   dealIn = true,
 }: {
   car: Car;
-  onBook: (car: Car) => void;
+  onOpen: (car: Car, origin: SpotlightOrigin) => void;
   dealIn?: boolean;
 }) {
   const rotateX = useSpring(0, { stiffness: 160, damping: 18 });
   const rotateY = useSpring(0, { stiffness: 160, damping: 18 });
+  const imageRef = useRef<HTMLDivElement | null>(null);
+
+  const open = () => {
+    const el = imageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    onOpen(car, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+  };
 
   const handleMove = (event: React.MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -44,10 +53,20 @@ export default function CarCard({
       <motion.article
         onMouseMove={handleMove}
         onMouseLeave={reset}
+        onClick={open}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${car.name} in the 3D spotlight stage`}
         style={{ rotateX, rotateY, transformPerspective: 1000 }}
-        className="card-lux preserve-3d group flex h-full flex-col shadow-card"
+        className="card-lux preserve-3d group flex h-full cursor-pointer flex-col shadow-card outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-gold/60"
       >
-        <div className="relative h-52 overflow-hidden sm:h-56">
+        <div ref={imageRef} className="relative h-52 overflow-hidden sm:h-56">
           <Image
             src={carImageUrl(car.image, 900)}
             alt={car.name}
@@ -114,21 +133,22 @@ export default function CarCard({
               <div className="mt-1 text-[9px] uppercase tracking-[0.24em] text-smoke">per day</div>
             </div>
             <button
-              onClick={() => onBook(car)}
-              disabled={!car.available}
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                open();
+              }}
               className={`group/btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] transition ${
                 car.available
                   ? "bg-gold text-obsidian hover:shadow-[0_14px_40px_-12px_rgba(245,158,11,0.8)]"
-                  : "cursor-not-allowed border border-white/10 bg-white/[0.03] text-white/35"
+                  : "border border-white/10 bg-white/[0.03] text-white/55 hover:border-gold/40 hover:text-gold"
               }`}
             >
-              {car.available ? "Reserve" : "Unavailable"}
-              {car.available && (
-                <ArrowUpRight
-                  size={13}
-                  className="transition group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                />
-              )}
+              {car.available ? "Inspect" : "View"}
+              <ArrowUpRight
+                size={13}
+                className="transition group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+              />
             </button>
           </div>
         </div>

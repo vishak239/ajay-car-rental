@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import type { Car } from "@/lib/cars";
+import type { Car, SpotlightOrigin } from "@/lib/cars";
 import Navbar from "@/components/site/Navbar";
 import Hero from "@/components/site/Hero";
 import Marquee from "@/components/site/Marquee";
@@ -12,11 +12,11 @@ import Experience from "@/components/site/Experience";
 import Testimonials from "@/components/site/Testimonials";
 import Contact from "@/components/site/Contact";
 import Footer from "@/components/site/Footer";
-import BookingModal from "@/components/site/BookingModal";
+import CarSpotlight from "@/components/site/CarSpotlight";
 import WhatsAppFloat from "@/components/site/WhatsAppFloat";
 
 export default function HomePage() {
-  const [bookingCar, setBookingCar] = useState<Car | null>(null);
+  const [spotlight, setSpotlight] = useState<{ car: Car; origin: SpotlightOrigin } | null>(null);
 
   return (
     <>
@@ -24,7 +24,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <Marquee />
-        <Fleet onBook={setBookingCar} />
+        <Fleet onOpen={(car, origin) => setSpotlight({ car, origin })} />
         <HowItWorks />
         <Experience />
         <Testimonials />
@@ -33,7 +33,13 @@ export default function HomePage() {
       <Footer />
       <WhatsAppFloat />
       <AnimatePresence>
-        {bookingCar && <BookingModal car={bookingCar} onClose={() => setBookingCar(null)} />}
+        {spotlight && (
+          <CarSpotlight
+            car={spotlight.car}
+            origin={spotlight.origin}
+            onClose={() => setSpotlight(null)}
+          />
+        )}
       </AnimatePresence>
     </>
   );

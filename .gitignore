@@ -9,5 +9,6 @@ yarn-debug.log*
 yarn-error.log*
 .env*
 .vercel
+server.log
 *.tsbuildinfo
 next-env.d.ts

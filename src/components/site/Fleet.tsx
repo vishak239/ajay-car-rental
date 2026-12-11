@@ -3,12 +3,16 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { CATEGORIES, type Car, type CarCategory } from "@/lib/cars";
+import { CATEGORIES, type Car, type CarCategory, type SpotlightOrigin } from "@/lib/cars";
 import { useCars } from "@/components/providers/CarsProvider";
 import CarCard from "./CarCard";
 import HeroScroll from "./HeroScroll";
 
-export default function Fleet({ onBook }: { onBook: (car: Car) => void }) {
+export default function Fleet({
+  onOpen,
+}: {
+  onOpen: (car: Car, origin: SpotlightOrigin) => void;
+}) {
   const { cars } = useCars();
   const [category, setCategory] = useState<"All" | CarCategory>("All");
   const [query, setQuery] = useState("");
@@ -105,7 +109,7 @@ export default function Fleet({ onBook }: { onBook: (car: Car) => void }) {
           <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {filtered.map((car) => (
-                <CarCard key={car.id} car={car} onBook={onBook} dealIn={false} />
+                <CarCard key={car.id} car={car} onOpen={onOpen} dealIn={false} />
               ))}
             </AnimatePresence>
           </motion.div>

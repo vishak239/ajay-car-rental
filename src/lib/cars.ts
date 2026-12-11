@@ -1,5 +1,12 @@
 export type CarCategory = "SUV" | "Sedan" | "Hatchback" | "MUV" | "Electric";
 
+export interface SpotlightOrigin {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export type FuelType = "Petrol" | "Diesel" | "Electric" | "Hybrid";
 export type Transmission = "Automatic" | "Manual";
 
