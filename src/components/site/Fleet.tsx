@@ -6,7 +6,6 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, type Car, type CarCategory, type SpotlightOrigin } from "@/lib/cars";
 import { useCars } from "@/components/providers/CarsProvider";
 import CarCard from "./CarCard";
-import HeroScroll from "./HeroScroll";
 
 export default function Fleet({
   onOpen,
@@ -104,16 +103,14 @@ export default function Fleet({
 
       </div>
 
-      <div className="relative mt-10">
-        <HeroScroll>
-          <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {filtered.map((car) => (
-                <CarCard key={car.id} car={car} onOpen={onOpen} dealIn={false} />
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </HeroScroll>
+      <div className="container-x relative mt-10">
+        <motion.div layout className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((car) => (
+              <CarCard key={car.id} car={car} onOpen={onOpen} dealIn={false} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
 
       {filtered.length === 0 && (

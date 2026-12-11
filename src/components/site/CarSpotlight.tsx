@@ -6,12 +6,10 @@ import { AnimatePresence, motion, useSpring } from "framer-motion";
 import {
   ArrowRight,
   CalendarDays,
-  CarFront,
   CheckCircle2,
   Fuel,
   Gauge,
   MapPin,
-  Sparkles,
   User,
   Users,
   X,
@@ -22,13 +20,8 @@ import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { useCars } from "@/components/providers/CarsProvider";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
-const INTERIOR_IMAGE =
-  "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1600&q=80";
-
 const FIELD =
   "w-full border-0 border-b border-white/15 bg-transparent px-1 py-2.5 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-gold";
-
-type View = "exterior" | "interior";
 
 export default function CarSpotlight({
   car,
@@ -40,7 +33,6 @@ export default function CarSpotlight({
   onClose: () => void;
 }) {
   const { whatsapp, updateCar } = useCars();
-  const [view, setView] = useState<View>("exterior");
   const [bookingOpen, setBookingOpen] = useState(false);
   const [name, setName] = useState("");
   const [pickupDate, setPickupDate] = useState(todayISO());
@@ -140,8 +132,6 @@ export default function CarSpotlight({
     { label: "Seating", value: `${car.seats} Seats`, Icon: Users },
   ];
 
-  const imageSrc = view === "exterior" ? carImageUrl(car.image, 1600) : INTERIOR_IMAGE;
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -152,7 +142,7 @@ export default function CarSpotlight({
       role="dialog"
       aria-modal="true"
       aria-label={`${car.name} 3D spotlight stage`}
-      className="fixed inset-0 z-[120] overflow-y-auto bg-black/90 backdrop-blur-xl"
+      className="fixed inset-0 z-[120] overflow-y-auto bg-black"
     >
       {/* atmosphere */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -174,36 +164,6 @@ export default function CarSpotlight({
           >
             <X size={18} />
           </button>
-        </div>
-
-        {/* exterior / interior toggle */}
-        <div className="mt-2 flex justify-center">
-          <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 backdrop-blur">
-            {(["exterior", "interior"] as View[]).map((item) => {
-              const active = view === item;
-              return (
-                <button
-                  key={item}
-                  onClick={() => setView(item)}
-                  className={`relative rounded-full px-4 py-2 text-[9px] font-bold uppercase tracking-[0.16em] transition sm:px-5 sm:text-[10px] sm:tracking-[0.18em] ${
-                    active ? "text-obsidian" : "text-white/55 hover:text-white"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="spotlight-view-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-gold"
-                    />
-                  )}
-                  <span className="relative flex items-center gap-1.5">
-                    {item === "exterior" ? <CarFront size={13} /> : <Sparkles size={13} />}
-                    {item === "exterior" ? "Exterior 3D View" : "Interior Cabin View"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* main stage */}
@@ -265,58 +225,35 @@ export default function CarSpotlight({
                   style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }}
                   className="relative"
                 >
-                  {/* glowing circular studio turntable pedestal */}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-[2%] z-0 mx-auto h-[150px] w-[min(760px,94%)]">
-                    <div className="absolute inset-0 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.42),rgba(245,158,11,0.06)_55%,transparent_78%)] blur-2xl" />
-                    <div className="absolute left-1/2 top-1/2 h-[78%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-gold/30" />
-                    <div className="absolute left-1/2 top-1/2 h-[52%] w-[66%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-gold/20" />
-                    <div className="absolute left-1/2 top-1/2 h-[78%] w-[92%] -translate-x-1/2 -translate-y-1/2 animate-[spin_22s_linear_infinite] rounded-[50%] border border-dashed border-gold/25" />
-                  </div>
-
-                  {/* the car */}
+                  {/* the car — melted into pure black, zero boxy edges */}
                   <div
-                    className="relative z-10 overflow-hidden rounded-[28px] drop-shadow-[0_40px_60px_rgba(0,0,0,0.85)]"
+                    className="relative z-10"
                     style={{
                       maskImage:
-                        "radial-gradient(ellipse 78% 78% at 50% 50%, #000 60%, transparent 100%)",
+                        "radial-gradient(ellipse 55% 49% at 52% 60%, #000 32%, rgba(0,0,0,0.82) 58%, transparent 82%)",
                       WebkitMaskImage:
-                        "radial-gradient(ellipse 78% 78% at 50% 50%, #000 60%, transparent 100%)",
+                        "radial-gradient(ellipse 55% 49% at 52% 60%, #000 32%, rgba(0,0,0,0.82) 58%, transparent 82%)",
                     }}
                   >
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={view}
-                        initial={{ opacity: 0, scale: 1.06 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.97 }}
-                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <Image
-                          src={imageSrc}
-                          alt={view === "exterior" ? car.name : `${car.name} interior cabin`}
-                          width={1600}
-                          height={1000}
-                          priority
-                          draggable={false}
-                          className="h-auto w-full select-none"
-                          style={{
-                            filter:
-                              view === "exterior"
-                                ? "contrast(1.05) saturate(1.05)"
-                                : "brightness(0.94) contrast(1.06)",
-                          }}
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                    <Image
+                      src={carImageUrl(car.image, 1600)}
+                      alt={car.name}
+                      width={1600}
+                      height={1000}
+                      priority
+                      draggable={false}
+                      className="h-auto w-full select-none"
+                      style={{ filter: "brightness(0.76) contrast(1.18) saturate(1.05)" }}
+                    />
+                    {/* edge vignette — dissolve the photo's street/wall backdrop into black */}
+                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_44%_at_52%_60%,transparent_24%,rgba(0,0,0,0.85)_58%,#000_88%)]" />
                   </div>
 
-                  {/* floating badge */}
-                  <div className="pointer-events-none absolute left-1/2 top-2 z-20 -translate-x-1/2">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-black/40 px-4 py-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-gold backdrop-blur">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
-                      {view === "exterior" ? "360° Exterior" : "Cabin Interior"}
-                    </span>
+                  {/* premium warm gold studio underglow beneath the tires */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-[30%] z-20 mx-auto h-[110px] w-[64%] mix-blend-screen">
+                    <div className="absolute inset-0 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,176,32,0.45),rgba(245,158,11,0.12)_48%,transparent_76%)] blur-2xl" />
+                    <div className="absolute left-1/2 top-[52%] h-[44%] w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,224,150,0.78),rgba(245,158,11,0.22)_52%,transparent_80%)] blur-xl" />
+                    <div className="absolute left-1/2 top-[58%] h-[20%] w-[64%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,240,190,0.82),transparent_72%)] blur-md" />
                   </div>
                 </motion.div>
               </motion.div>
