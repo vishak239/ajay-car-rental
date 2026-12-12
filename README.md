@@ -24,6 +24,6 @@ npm run build  # production build
 
 - Default receiving number: `src/lib/cars.ts` → `DEFAULT_WHATSAPP`
 - Default fleet: `src/lib/cars.ts` → `DEFAULT_CARS`
-- Admin PIN: `src/components/admin/AdminDashboard.tsx` → `ADMIN_PIN`
+- Admin PIN: `src/lib/cars.ts` → `ADMIN_PIN` (client-side gate; 5 wrong attempts locks the form for 2 minutes)
 
-Admin changes (fleet and booking number) persist in the browser's `localStorage` under `ajay.fleet.v1` and `ajay.whatsapp.v1`.
+Admin changes (fleet and booking number) persist in the browser's `localStorage` under `ajay.fleet.v1` and `ajay.whatsapp.v1`; both are re-validated on load so tampered payloads fall back to the seed fleet.

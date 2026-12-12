@@ -69,6 +69,7 @@ export default function CarCard({
         <div ref={imageRef} className="relative h-52 overflow-hidden sm:h-56">
           <Image
             src={carImageUrl(car.image, 900)}
+            unoptimized={car.image.startsWith("data:")}
             alt={car.name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

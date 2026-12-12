@@ -31,6 +31,7 @@ import {
   type Transmission,
 } from "@/lib/cars";
 import { formatINR } from "@/lib/format";
+import { isSafeImageUrl, sanitizePhoneDigits, sanitizeText } from "@/lib/security";
 import { INTERIOR_LAYOUTS, matchInterior } from "@/lib/interiorMatcher";
 import { buildQuickChatMessage, buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp";
 import { useCars } from "@/components/providers/CarsProvider";
@@ -41,6 +42,7 @@ import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 const FUELS: FuelType[] = ["Petrol", "Diesel", "Electric", "Hybrid"];
 const TRANSMISSIONS: Transmission[] = ["Automatic", "Manual"];
 const CAR_CATEGORIES = CATEGORIES.filter((item): item is CarCategory => item !== "All");
+const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 
 type ImageMode = "url" | "upload" | "preset";
 
@@ -107,8 +109,8 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
 
   const handleUpload = (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setFormError("Please choose an image file.");
+    if (!UPLOAD_TYPES.includes(file.type)) {
+      setFormError("Use a JPG, PNG, WebP, GIF or AVIF image.");
       return;
     }
     if (file.size > 1_400_000) {
@@ -137,21 +139,26 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
       setFormError("Add an image via URL, upload, or a preset photo.");
       return;
     }
+    const image = isSafeImageUrl(form.image) ? form.image.trim() : "";
+    if (!image) {
+      setFormError("Image URLs must be https:// links or uploaded JPG/PNG files.");
+      return;
+    }
 
     addCar({
-      name: form.name.trim(),
+      name: sanitizeText(form.name, 60),
       category: form.category,
-      pricePerDay: Math.round(form.pricePerDay),
-      seats: Math.max(1, Math.round(form.seats)),
+      pricePerDay: Math.min(1_000_000, Math.round(form.pricePerDay)),
+      seats: Math.min(20, Math.max(1, Math.round(form.seats))),
       transmission: form.transmission,
       fuel: form.fuel,
-      tagline: form.tagline.trim() || "Ready for the road.",
+      tagline: sanitizeText(form.tagline, 120) || "Ready for the road.",
       features: form.features
         .split(",")
-        .map((item) => item.trim())
+        .map((item) => sanitizeText(item, 40))
         .filter(Boolean)
         .slice(0, 6),
-      image: form.image.trim(),
+      image,
       available: form.available,
       interior: form.interior,
     });
@@ -422,12 +429,21 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
 
               <div className="mt-3">
                 {imageMode === "url" && (
-                  <input
-                    value={form.image}
-                    onChange={(event) => setForm({ ...form, image: event.target.value })}
-                    placeholder="https://images.unsplash.com/..."
-                    className="field"
-                  />
+                  <div>
+                    <input
+                      value={form.image}
+                      onChange={(event) => setForm({ ...form, image: event.target.value })}
+                      placeholder="https://images.unsplash.com/..."
+                      maxLength={2048}
+                      inputMode="url"
+                      className="field"
+                    />
+                    {form.image.trim() && !isSafeImageUrl(form.image) && (
+                      <p className="mt-2 text-[11px] text-amber-400/80">
+                        Only https:// image links are accepted.
+                      </p>
+                    )}
+                  </div>
                 )}
 
                 {imageMode === "upload" && (
@@ -530,9 +546,10 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs text-white/30">+</span>
                   <input
                     value={phoneDraft}
-                    onChange={(event) => setPhoneDraft(event.target.value)}
+                    onChange={(event) => setPhoneDraft(sanitizePhoneDigits(event.target.value))}
                     placeholder="91 98765 43210"
                     inputMode="tel"
+                    maxLength={15}
                     className="field pl-7"
                   />
                 </div>

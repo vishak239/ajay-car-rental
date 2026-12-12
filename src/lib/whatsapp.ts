@@ -1,5 +1,6 @@
 import type { Car } from "./cars";
 import { formatDate, formatINR } from "./format";
+import { isValidWhatsAppNumber } from "./security";
 
 export interface BookingDetails {
   name: string;
@@ -12,17 +13,19 @@ export interface BookingDetails {
 }
 
 export function normalizePhone(raw: string): string {
-  const digits = raw.replace(/\D/g, "");
+  let digits = String(raw ?? "").replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
   if (!digits) return "";
   if (digits.startsWith("91") && digits.length === 12) return digits;
   if (digits.startsWith("0") && digits.length === 11) return `91${digits.slice(1)}`;
   if (digits.length === 10) return `91${digits}`;
-  return digits;
+  return digits.slice(0, 15);
 }
 
 export function buildWhatsAppLink(phone: string, message: string): string {
   const target = normalizePhone(phone);
-  return `https://wa.me/${target}?text=${encodeURIComponent(message)}`;
+  const safeTarget = isValidWhatsAppNumber(target) ? target : "";
+  return `https://wa.me/${safeTarget}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildBookingMessage(car: Car, details: BookingDetails): string {

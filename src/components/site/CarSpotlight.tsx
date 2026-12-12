@@ -219,6 +219,7 @@ export default function CarSpotlight({
                           <div className="relative aspect-[16/10] overflow-hidden">
                             <Image
                               src={carImageUrl(car.image, 1600)}
+                              unoptimized={car.image.startsWith("data:")}
                               alt={car.name}
                               fill
                               sizes="(max-width: 640px) 340px, 440px"
@@ -320,8 +321,10 @@ export default function CarSpotlight({
                       <input
                         id="spotlight-name"
                         value={name}
-                        onChange={(event) => setName(event.target.value)}
+                        onChange={(event) => setName(event.target.value.slice(0, 80))}
                         placeholder="Your full name"
+                        maxLength={80}
+                        autoComplete="name"
                         autoFocus
                         className={FIELD}
                       />
@@ -371,8 +374,9 @@ export default function CarSpotlight({
                       <input
                         id="spotlight-location"
                         value={location}
-                        onChange={(event) => setLocation(event.target.value)}
+                        onChange={(event) => setLocation(event.target.value.slice(0, 120))}
                         placeholder="e.g. Indiranagar, Bengaluru"
+                        maxLength={120}
                         className={FIELD}
                       />
                       {errors.location && (

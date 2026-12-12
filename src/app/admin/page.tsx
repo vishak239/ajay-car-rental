@@ -7,31 +7,123 @@ import { ArrowLeft, KeyRound, Lock } from "lucide-react";
 import { ADMIN_PIN, ADMIN_SESSION_KEY } from "@/lib/cars";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 
+const LOCKOUT_KEY = "ajay.admin.lockout";
+const MAX_ATTEMPTS = 5;
+const LOCK_MS = 2 * 60 * 1000;
+
+interface LockoutState {
+  attempts: number;
+  until: number;
+}
+
+function readLockout(): LockoutState {
+  try {
+    const raw = window.localStorage.getItem(LOCKOUT_KEY);
+    if (!raw) return { attempts: 0, until: 0 };
+    const parsed = JSON.parse(raw) as Partial<LockoutState>;
+    const attempts = Number(parsed.attempts);
+    const until = Number(parsed.until);
+    return {
+      attempts:
+        Number.isFinite(attempts) && attempts > 0 && attempts < MAX_ATTEMPTS
+          ? Math.floor(attempts)
+          : 0,
+      until: Number.isFinite(until) && until > Date.now() ? until : 0,
+    };
+  } catch {
+    return { attempts: 0, until: 0 };
+  }
+}
+
+function writeLockout(state: LockoutState) {
+  try {
+    window.localStorage.setItem(LOCKOUT_KEY, JSON.stringify(state));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+function clearLockout() {
+  try {
+    window.localStorage.removeItem(LOCKOUT_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+
 export default function AdminPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
+  const [attempts, setAttempts] = useState(0);
+  const [lockUntil, setLockUntil] = useState(0);
+  const [now, setNow] = useState(0);
   const pinRef = useRef<HTMLInputElement>(null);
+
+  const locked = lockUntil > now;
+  const secondsLeft = locked ? Math.ceil((lockUntil - now) / 1000) : 0;
 
   useEffect(() => {
     if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") setUnlocked(true);
+    const stored = readLockout();
+    setAttempts(stored.attempts);
+    setLockUntil(stored.until);
+    setNow(Date.now());
   }, []);
 
   useEffect(() => {
-    if (!unlocked) pinRef.current?.focus();
-  }, [unlocked]);
+    if (!locked) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [locked]);
+
+  useEffect(() => {
+    if (lockUntil && lockUntil <= now) {
+      clearLockout();
+      setLockUntil(0);
+      setAttempts(0);
+      setPinError("");
+    }
+  }, [lockUntil, now]);
+
+  useEffect(() => {
+    if (!unlocked && !locked) pinRef.current?.focus();
+  }, [unlocked, locked]);
 
   const submitPin = (event: React.FormEvent) => {
     event.preventDefault();
+    if (locked) return;
+
     if (pin === ADMIN_PIN) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      clearLockout();
       setUnlocked(true);
+      setAttempts(0);
+      setLockUntil(0);
       setPin("");
       setPinError("");
-    } else {
-      setPinError("Incorrect PIN. Try again.");
-      setPin("");
+      return;
     }
+
+    const nextAttempts = attempts + 1;
+    setPin("");
+    if (nextAttempts >= MAX_ATTEMPTS) {
+      const until = Date.now() + LOCK_MS;
+      setAttempts(0);
+      setLockUntil(until);
+      setNow(Date.now());
+      writeLockout({ attempts: 0, until });
+      setPinError("Too many incorrect attempts. Access is temporarily locked.");
+      return;
+    }
+
+    setAttempts(nextAttempts);
+    writeLockout({ attempts: nextAttempts, until: 0 });
+    setPinError(
+      `Incorrect PIN. ${MAX_ATTEMPTS - nextAttempts} attempt${
+        MAX_ATTEMPTS - nextAttempts === 1 ? "" : "s"
+      } left before lockout.`
+    );
   };
 
   const lock = () => {
@@ -78,16 +170,29 @@ export default function AdminPage() {
               inputMode="numeric"
               autoComplete="off"
               placeholder="••••"
-              className="field text-center font-display text-2xl tracking-[0.6em]"
+              disabled={locked}
+              aria-invalid={Boolean(pinError)}
+              className="field text-center font-display text-2xl tracking-[0.6em] disabled:opacity-40"
             />
-            {pinError && <p className="mt-2 text-[11px] text-red-400">{pinError}</p>}
-            <button type="submit" className="btn-gold mt-5 w-full">
+            {pinError && (
+              <p className="mt-2 text-[11px] text-red-400" role="alert">
+                {pinError}
+              </p>
+            )}
+            {locked && (
+              <p className="mt-2 text-[11px] text-amber-400" role="status">
+                Locked · retry in {Math.floor(secondsLeft / 60)}:
+                {String(secondsLeft % 60).padStart(2, "0")}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={locked}
+              className="btn-gold mt-5 w-full disabled:opacity-40"
+            >
               Unlock dashboard
             </button>
           </form>
-          <p className="mt-5 text-center text-[10px] uppercase tracking-[0.18em] text-white/25">
-            Default PIN · 1234
-          </p>
         </motion.div>
       </main>
     );

@@ -13,8 +13,11 @@ import {
   DEFAULT_WHATSAPP,
   FLEET_STORAGE_KEY,
   WHATSAPP_STORAGE_KEY,
+  sanitizeFleet,
   type Car,
 } from "@/lib/cars";
+import { isValidWhatsAppNumber, safeJsonParse } from "@/lib/security";
+import { normalizePhone } from "@/lib/whatsapp";
 
 interface CarsContextValue {
   cars: Car[];
@@ -39,6 +42,12 @@ function makeId(name: string): string {
   return `${base || "car"}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/** Tampered payloads fall back to the seed fleet; a deliberately emptied fleet stays empty. */
+function cleanFleet(raw: unknown[]): Car[] {
+  const clean = sanitizeFleet(raw);
+  return clean.length === 0 && raw.length > 0 ? DEFAULT_CARS : clean;
+}
+
 export default function CarsProvider({ children }: { children: React.ReactNode }) {
   const [cars, setCars] = useState<Car[]>(DEFAULT_CARS);
   const [whatsapp, setWhatsappState] = useState(DEFAULT_WHATSAPP);
@@ -46,13 +55,12 @@ export default function CarsProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     try {
-      const rawFleet = window.localStorage.getItem(FLEET_STORAGE_KEY);
-      if (rawFleet) {
-        const parsed = JSON.parse(rawFleet);
-        if (Array.isArray(parsed)) setCars(parsed as Car[]);
-      }
-      const storedPhone = window.localStorage.getItem(WHATSAPP_STORAGE_KEY);
-      if (storedPhone) setWhatsappState(storedPhone);
+      const parsedFleet = safeJsonParse(window.localStorage.getItem(FLEET_STORAGE_KEY));
+      if (Array.isArray(parsedFleet)) setCars(cleanFleet(parsedFleet));
+      const storedPhone = normalizePhone(
+        window.localStorage.getItem(WHATSAPP_STORAGE_KEY) ?? ""
+      );
+      if (isValidWhatsAppNumber(storedPhone)) setWhatsappState(storedPhone);
     } catch {
       /* corrupted storage falls back to defaults */
     }
@@ -80,15 +88,12 @@ export default function CarsProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     const sync = (event: StorageEvent) => {
       if (event.key === FLEET_STORAGE_KEY && event.newValue) {
-        try {
-          const parsed = JSON.parse(event.newValue);
-          if (Array.isArray(parsed)) setCars(parsed as Car[]);
-        } catch {
-          /* ignore */
-        }
+        const parsedFleet = safeJsonParse(event.newValue);
+        if (Array.isArray(parsedFleet)) setCars(cleanFleet(parsedFleet));
       }
       if (event.key === WHATSAPP_STORAGE_KEY && event.newValue) {
-        setWhatsappState(event.newValue);
+        const syncedPhone = normalizePhone(event.newValue);
+        if (isValidWhatsAppNumber(syncedPhone)) setWhatsappState(syncedPhone);
       }
     };
     window.addEventListener("storage", sync);

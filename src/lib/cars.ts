@@ -1,3 +1,5 @@
+import { isSafeImageUrl, sanitizeImageUrl, sanitizeText } from "./security";
+
 export type CarCategory = "SUV" | "Sedan" | "Hatchback" | "MUV" | "Electric";
 
 export interface SpotlightOrigin {
@@ -146,7 +148,7 @@ export const ADMIN_SESSION_KEY = "ajay.admin.unlocked";
 export const ADMIN_PIN = "1234";
 
 export function carImageUrl(src: string, width = 1200): string {
-  if (!src) return HERO_IMAGE;
+  if (!isSafeImageUrl(src)) return HERO_IMAGE;
   if (src.startsWith("https://images.unsplash.com/")) {
     const [base, query] = src.split("?");
     const params = new URLSearchParams(query ?? "");
@@ -157,4 +159,82 @@ export function carImageUrl(src: string, width = 1200): string {
     return `${base}?${params.toString()}`;
   }
   return src;
+}
+
+const CATEGORY_SET = new Set<string>(CATEGORIES);
+const TRANSMISSION_SET = new Set<string>(["Automatic", "Manual"]);
+const FUEL_SET = new Set<string>(["Petrol", "Diesel", "Electric", "Hybrid"]);
+const INTERIOR_ID_RE = /^[a-z0-9-]{2,32}$/;
+const CAR_ID_RE = /^[a-z0-9-]{1,64}$/i;
+
+function fallbackId(name: string): string {
+  const base = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  return `${base || "car"}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/** Validates one persisted/tampered car record, or returns null. */
+export function sanitizeCar(raw: unknown): Car | null {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+
+  const name = sanitizeText(record.name, 60);
+  const category = record.category;
+  const transmission = record.transmission;
+  const fuel = record.fuel;
+  const image = sanitizeImageUrl(record.image);
+  const price = Number(record.pricePerDay);
+  const seats = Number(record.seats);
+
+  if (!name || !image) return null;
+  if (typeof category !== "string" || !CATEGORY_SET.has(category)) return null;
+  if (typeof transmission !== "string" || !TRANSMISSION_SET.has(transmission)) return null;
+  if (typeof fuel !== "string" || !FUEL_SET.has(fuel)) return null;
+  if (!Number.isFinite(price) || price <= 0 || price > 1_000_000) return null;
+  if (!Number.isFinite(seats) || seats < 1 || seats > 20) return null;
+
+  const features = Array.isArray(record.features)
+    ? record.features
+        .slice(0, 8)
+        .map((feature) => sanitizeText(feature, 40))
+        .filter(Boolean)
+    : [];
+
+  const rawId = typeof record.id === "string" && CAR_ID_RE.test(record.id) ? record.id : "";
+  const interior =
+    typeof record.interior === "string" && INTERIOR_ID_RE.test(record.interior)
+      ? record.interior
+      : undefined;
+
+  return {
+    id: rawId || fallbackId(name),
+    name,
+    category: category as CarCategory,
+    pricePerDay: Math.round(price),
+    seats: Math.round(seats),
+    transmission: transmission as Transmission,
+    fuel: fuel as FuelType,
+    image,
+    available: Boolean(record.available),
+    tagline: sanitizeText(record.tagline, 120) || "Ready for the road.",
+    features,
+    interior,
+  };
+}
+
+/** Drops malformed or duplicate records from a stored fleet array. */
+export function sanitizeFleet(raw: unknown): Car[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const cars: Car[] = [];
+  for (const entry of raw.slice(0, 60)) {
+    const car = sanitizeCar(entry);
+    if (!car || seen.has(car.id)) continue;
+    seen.add(car.id);
+    cars.push(car);
+  }
+  return cars;
 }

@@ -84,7 +84,8 @@ export default function Fleet({
             <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/35" />
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => setQuery(event.target.value.slice(0, 60))}
+              maxLength={60}
               placeholder="Search cars, fuel, category…"
               aria-label="Search fleet"
               className="w-full rounded-full border border-white/10 bg-black/40 py-3 pl-11 pr-10 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-gold/60 focus:ring-2 focus:ring-gold/10"

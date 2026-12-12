@@ -40,6 +40,13 @@ errors and unstyled pages until `.next` is deleted and dev restarted.
 - GSAP must not animate nodes that carry Tailwind `translate-*` classes; set
   centering with `xPercent`/`yPercent` inside the tween instead.
 - Fleet data persists to `localStorage`; admin PIN gate is client-side only.
+- Everything read back from `localStorage` goes through `sanitizeFleet` /
+  `normalizePhone` in `src/lib/{cars,whatsapp}.ts`; `src/lib/security.ts` holds
+  the shared validators (image URLs must be `https:` or raster `data:image/*`,
+  never `javascript:`/SVG).
+- Security headers live in `next.config.ts` (`headers()`); `/admin` sets
+  `robots: { index: false, follow: false }` and locks the PIN form for 2 minutes
+  after 5 wrong attempts.
 
 ## Known quirks
 
