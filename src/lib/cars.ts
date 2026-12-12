@@ -22,6 +22,8 @@ export interface Car {
   available: boolean;
   tagline: string;
   features: string[];
+  /** Optional admin override for the auto-detected cabin layout id. */
+  interior?: string;
 }
 
 export const CATEGORIES: Array<"All" | CarCategory> = [

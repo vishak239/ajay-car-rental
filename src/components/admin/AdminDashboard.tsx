@@ -31,9 +31,11 @@ import {
   type Transmission,
 } from "@/lib/cars";
 import { formatINR } from "@/lib/format";
+import { INTERIOR_LAYOUTS, matchInterior } from "@/lib/interiorMatcher";
 import { buildQuickChatMessage, buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp";
 import { useCars } from "@/components/providers/CarsProvider";
 import { InstallAdminAppButton } from "@/components/admin/AdminPwa";
+import InteriorCutaway from "@/components/site/InteriorCutaway";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const FUELS: FuelType[] = ["Petrol", "Diesel", "Electric", "Hybrid"];
@@ -53,6 +55,7 @@ const EMPTY_FORM = {
   features: "",
   image: "",
   available: true,
+  interior: "auto",
 };
 
 export default function AdminDashboard({ onLock }: { onLock: () => void }) {
@@ -69,6 +72,17 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setPhoneDraft(whatsapp), [whatsapp]);
+
+  const interiorPreview = useMemo(
+    () =>
+      matchInterior({
+        name: form.name,
+        category: form.category,
+        seats: form.seats,
+        interior: form.interior,
+      }),
+    [form.name, form.category, form.seats, form.interior]
+  );
 
   useEffect(() => {
     if (!toast) return;
@@ -139,6 +153,7 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
         .slice(0, 6),
       image: form.image.trim(),
       available: form.available,
+      interior: form.interior,
     });
 
     setForm(EMPTY_FORM);
@@ -320,6 +335,37 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
                   <option value="yes">Available</option>
                   <option value="no">Booked</option>
                 </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="label-xs" htmlFor="car-interior">Interior cabin (auto-detected)</label>
+                <select
+                  id="car-interior"
+                  value={form.interior}
+                  onChange={(event) => setForm({ ...form, interior: event.target.value })}
+                  className="field"
+                >
+                  <option value="auto">Auto-detect from name &amp; category</option>
+                  {INTERIOR_LAYOUTS.map((layout) => (
+                    <option key={layout.id} value={layout.id}>
+                      {layout.title}
+                    </option>
+                  ))}
+                </select>
+                <div className="mt-3 flex items-center gap-4 rounded-xl border border-white/[0.07] bg-black/25 p-3">
+                  <div className="w-[76px] shrink-0">
+                    <InteriorCutaway layout={interiorPreview.layout} compact />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gold">
+                      {interiorPreview.reason}
+                    </p>
+                    <p className="mt-1 text-xs text-white">{interiorPreview.layout.title}</p>
+                    <p className="mt-1 text-[10px] leading-relaxed text-white/40">
+                      {interiorPreview.layout.cockpit}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="sm:col-span-2">

@@ -27,6 +27,10 @@ errors and unstyled pages until `.next` is deleted and dev restarted.
 - `src/components/providers` — `CarsProvider` (fleet store, admin edits) and
   `SmoothScrollProvider` (Lenis + ScrollTrigger wiring, `window.__lenis`)
 - `src/lib/cars.ts` — `Car` type, categories, seed fleet
+- `src/lib/interiorMatcher.ts` — name/category/seat keyword matcher that picks a cabin layout
+  (open-top 4x4, 3-row MPV, sedan, SUV, hatch, EV); `Car.interior` overrides it from `/admin`
+- `src/components/site/InteriorCutaway.tsx` — SVG bird's-eye cutaway driven by that layout
+  (renders in `CarSpotlight`'s top-down view and as the admin form preview)
 
 ## Conventions
 
