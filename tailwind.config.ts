@@ -60,6 +60,18 @@ const config: Config = {
           "35%": { opacity: "1" },
           "100%": { transform: "translateY(26px)", opacity: "0" },
         },
+        "card-entrance": {
+          "0%": { opacity: "0", transform: "scale(0.92) translateY(14px)" },
+          "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
+        },
+        "float-slow": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
+        },
+        sheen: {
+          "0%": { transform: "translateX(-150%) skewX(-18deg)" },
+          "100%": { transform: "translateX(450%) skewX(-18deg)" },
+        },
       },
       animation: {
         marquee: "marquee 34s linear infinite",
@@ -69,6 +81,9 @@ const config: Config = {
         shimmer: "shimmer 6s linear infinite",
         floaty: "floaty 6s ease-in-out infinite",
         "scroll-dot": "scroll-dot 2.2s ease-in-out infinite",
+        "card-entrance": "card-entrance 0.7s cubic-bezier(0.22,1,0.36,1) both",
+        "float-slow": "float-slow 7s ease-in-out infinite",
+        sheen: "sheen 1.2s ease-out",
       },
     },
   },

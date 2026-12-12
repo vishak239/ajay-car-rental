@@ -30,7 +30,7 @@ errors and unstyled pages until `.next` is deleted and dev restarted.
 - `src/lib/interiorMatcher.ts` — name/category/seat keyword matcher that picks a cabin layout
   (open-top 4x4, 3-row MPV, sedan, SUV, hatch, EV); `Car.interior` overrides it from `/admin`
 - `src/components/site/InteriorCutaway.tsx` — SVG bird's-eye cutaway driven by that layout
-  (renders in `CarSpotlight`'s top-down view and as the admin form preview)
+  (used by the admin form preview; the public spotlight is exterior-only)
 
 ## Conventions
 

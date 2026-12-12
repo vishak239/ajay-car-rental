@@ -15,20 +15,13 @@ import {
   X,
 } from "lucide-react";
 import { carImageUrl, type Car, type SpotlightOrigin } from "@/lib/cars";
-import { matchInterior } from "@/lib/interiorMatcher";
 import { addDaysISO, formatDate, formatINR, rentalDays, todayISO } from "@/lib/format";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { useCars } from "@/components/providers/CarsProvider";
-import InteriorCutaway from "@/components/site/InteriorCutaway";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const FIELD =
   "w-full border-0 border-b border-white/15 bg-transparent px-1 py-2.5 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-gold";
-
-const VIEWS = [
-  { id: "exterior", label: "Exterior Showroom" },
-  { id: "interior", label: "Top-Down Interior" },
-] as const;
 
 export default function CarSpotlight({
   car,
@@ -40,8 +33,6 @@ export default function CarSpotlight({
   onClose: () => void;
 }) {
   const { whatsapp, updateCar } = useCars();
-  const [view, setView] = useState<"exterior" | "interior">("exterior");
-  const [returning, setReturning] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [name, setName] = useState("");
   const [pickupDate, setPickupDate] = useState(todayISO());
@@ -141,8 +132,6 @@ export default function CarSpotlight({
     { label: "Seating", value: `${car.seats} Seats`, Icon: Users },
   ];
 
-  const interior = useMemo(() => matchInterior(car), [car]);
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -173,43 +162,12 @@ export default function CarSpotlight({
         className="relative mx-auto flex min-h-[100svh] w-full max-w-[1400px] flex-col px-5 py-6 sm:px-8 lg:px-10"
       >
         {/* top bar */}
-        <div className="relative flex items-center justify-between gap-3">
-          <span className="eyebrow hidden md:block">Showroom Stage</span>
-          <div className="absolute left-1/2 -translate-x-1/2">
-            <div
-              role="tablist"
-              aria-label="Stage view"
-              className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] p-1 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl"
-            >
-              {VIEWS.map((item) => {
-                const active = view === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    role="tab"
-                    aria-selected={active}
-                    type="button"
-                    onClick={() => {
-                      if (active) return;
-                      if (item.id === "exterior") setReturning(true);
-                      setView(item.id);
-                    }}
-                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] transition sm:px-4 sm:text-[10px] ${
-                      active
-                        ? "bg-gold text-obsidian shadow-[0_0_24px_-6px_rgba(245,158,11,0.9)]"
-                        : "text-white/55 hover:text-white"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="eyebrow">Showroom Stage</span>
           <button
             onClick={onClose}
             aria-label="Close spotlight"
-            className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/60 transition hover:border-gold/50 hover:text-gold"
+            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/60 transition hover:border-gold/50 hover:text-gold"
           >
             <X size={18} />
           </button>
@@ -217,59 +175,33 @@ export default function CarSpotlight({
 
         {/* main stage */}
         <div className="relative flex flex-1 items-center justify-center py-6">
-          {/* left HUD */}
-          <div className="absolute left-0 top-1/2 hidden w-[260px] -translate-y-1/2 lg:block">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">Vehicle Type</p>
-            <h2 className="mt-3 font-display text-[clamp(2.2rem,3.4vw,3.4rem)] uppercase leading-[0.9] text-white">
-              {car.name}
-            </h2>
-            <p className="mt-2 text-xs uppercase tracking-[0.22em] text-smoke">{car.category}</p>
-            <div className="mt-5 h-px w-24 bg-gradient-to-r from-gold to-transparent" />
-            <p className="mt-5 text-[11px] leading-relaxed text-white/45">{car.tagline}</p>
-            <div className="mt-8">
-              <p className="text-[10px] uppercase tracking-[0.28em] text-smoke">Price per day</p>
-              <p className="mt-2 font-display text-5xl leading-none text-gold">
-                {formatINR(car.pricePerDay)}
-              </p>
+          <div className="mx-auto grid w-full max-w-5xl grid-cols-12 items-center gap-x-6 gap-y-8">
+            {/* vehicle identity */}
+            <div className="order-2 col-span-12 text-center lg:order-1 lg:col-span-3 lg:text-left">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">Vehicle Type</p>
+              <h2 className="mt-3 font-display text-[clamp(2.2rem,3.4vw,3.4rem)] uppercase leading-[0.9] text-white">
+                {car.name}
+              </h2>
+              <p className="mt-2 text-xs uppercase tracking-[0.22em] text-smoke">{car.category}</p>
+              <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-gold to-transparent lg:mx-0" />
+              <p className="mt-5 text-[11px] leading-relaxed text-white/45">{car.tagline}</p>
+              <div className="mt-6 lg:mt-8">
+                <p className="text-[10px] uppercase tracking-[0.28em] text-smoke">Price per day</p>
+                <p className="mt-2 font-display text-4xl leading-none text-gold lg:text-5xl">
+                  {formatINR(car.pricePerDay)}
+                </p>
+              </div>
             </div>
-          </div>
 
-          {/* right HUD */}
-          <div className="absolute right-0 top-1/2 hidden w-[240px] -translate-y-1/2 lg:block">
-            <p className="text-right text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">
-              Key Specs
-            </p>
-            <div className="mt-4 flex flex-col gap-4">
-              {specs.map(({ label, value, Icon }) => (
-                <div key={label} className="flex items-center justify-end gap-3 text-right">
-                  <div>
-                    <p className="text-[9px] uppercase tracking-[0.24em] text-white/35">{label}</p>
-                    <p className="mt-0.5 text-sm text-white">{value}</p>
-                  </div>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/25 text-gold">
-                    <Icon size={15} />
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* showroom stage */}
-          <div className="relative w-[min(900px,92vw)]">
-            <AnimatePresence mode="wait" initial={false}>
-              {view === "exterior" ? (
-                <motion.div
-                  key="exterior"
-                  initial={
-                    returning
-                      ? { opacity: 0, scale: 0.97, filter: "blur(0px)" }
-                      : { x: start.x, y: start.y, scale: start.scale, opacity: 0, filter: "blur(18px)" }
-                  }
-                  animate={{ x: 0, y: 0, scale: 1, opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, scale: 0.96, filter: "blur(10px)" }}
-                  transition={{ type: "spring", stiffness: 150, damping: 22, mass: 0.9 }}
-                  className="relative"
-                >
+            {/* centred vehicle card */}
+            <div className="order-1 col-span-12 lg:order-2 lg:col-span-6">
+              <motion.div
+                initial={{ x: start.x, y: start.y, opacity: 0 }}
+                animate={{ x: 0, y: 0, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 150, damping: 22, mass: 0.9 }}
+                className="relative"
+              >
+                <div className="animate-float-slow motion-reduce:animate-none">
                   <div
                     style={{ perspective: "1200px" }}
                     onMouseMove={handleMove}
@@ -280,64 +212,51 @@ export default function CarSpotlight({
                       style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }}
                       className="relative"
                     >
-                      {/* ambient stage lift behind the card — no masking of the photo */}
-                      <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[40px] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.14),rgba(245,158,11,0.04)_52%,transparent_74%)] blur-2xl" />
+                      <div className="group relative mx-auto w-[340px] max-w-full animate-card-entrance motion-reduce:animate-none sm:w-[440px]">
+                        {/* ambient stage lift behind the card */}
+                        <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[40px] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.14),rgba(245,158,11,0.04)_52%,transparent_74%)] blur-2xl" />
 
-                      {/* crisp car card */}
-                      <div className="w-[340px] max-w-[86vw] overflow-hidden rounded-2xl border border-white/15 bg-carbon shadow-[0_44px_120px_-42px_rgba(0,0,0,0.95)] sm:w-[440px]">
-                        <div className="relative aspect-[16/10]">
-                          <Image
-                            src={carImageUrl(car.image, 1600)}
-                            alt={car.name}
-                            fill
-                            sizes="(max-width: 640px) 340px, 440px"
-                            priority
-                            draggable={false}
-                            className="select-none object-cover"
-                          />
+                        <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-carbon shadow-[0_44px_120px_-42px_rgba(0,0,0,0.95)]">
+                          <div className="relative aspect-[16/10] overflow-hidden">
+                            <Image
+                              src={carImageUrl(car.image, 1600)}
+                              alt={car.name}
+                              fill
+                              sizes="(max-width: 640px) 340px, 440px"
+                              priority
+                              draggable={false}
+                              className="select-none object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                            />
+                            {/* hover sheen sweep */}
+                            <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:animate-sheen group-hover:opacity-100 motion-reduce:hidden" />
+                          </div>
                         </div>
                       </div>
                     </motion.div>
                   </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="interior"
-                  initial={{ opacity: 0, y: 22, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col items-center"
-                >
-                  <div className="mb-4 flex flex-col items-center gap-1.5 text-center">
-                    <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-gold">
-                      Auto-detected · {interior.reason}
-                    </span>
-                    <p className="text-[10px] uppercase tracking-[0.24em] text-white/45">
-                      {interior.layout.title}
-                    </p>
-                  </div>
-                  <InteriorCutaway layout={interior.layout} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+                </div>
+              </motion.div>
+            </div>
 
-        {/* mobile HUD */}
-        <div className="mt-2 flex flex-col items-center gap-2 text-center lg:hidden">
-          <h2 className="font-display text-3xl uppercase leading-none text-white">{car.name}</h2>
-          <p className="text-[10px] uppercase tracking-[0.24em] text-smoke">{car.category}</p>
-          <p className="font-display text-3xl leading-none text-gold">
-            {formatINR(car.pricePerDay)}
-            <span className="ml-1 text-[10px] uppercase tracking-[0.2em] text-smoke">/ day</span>
-          </p>
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.14em] text-white/55">
-            <span>{car.transmission}</span>
-            <span className="text-gold/50">•</span>
-            <span>{car.fuel}</span>
-            <span className="text-gold/50">•</span>
-            <span>{car.seats} Seats</span>
+            {/* key specs */}
+            <div className="order-3 col-span-12 lg:col-span-3">
+              <p className="text-center text-[10px] font-semibold uppercase tracking-[0.3em] text-gold lg:text-right">
+                Key Specs
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:flex-col lg:items-end lg:gap-4">
+                {specs.map(({ label, value, Icon }) => (
+                  <div key={label} className="flex items-center gap-3">
+                    <div className="text-center lg:text-right">
+                      <p className="text-[9px] uppercase tracking-[0.24em] text-white/35">{label}</p>
+                      <p className="mt-0.5 text-sm text-white">{value}</p>
+                    </div>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/25 text-gold">
+                      <Icon size={15} />
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
