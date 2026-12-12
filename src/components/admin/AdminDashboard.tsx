@@ -33,6 +33,7 @@ import {
 import { formatINR } from "@/lib/format";
 import { buildQuickChatMessage, buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp";
 import { useCars } from "@/components/providers/CarsProvider";
+import { InstallAdminAppButton } from "@/components/admin/AdminPwa";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const FUELS: FuelType[] = ["Petrol", "Diesel", "Electric", "Hybrid"];
@@ -184,6 +185,7 @@ export default function AdminDashboard({ onLock }: { onLock: () => void }) {
             <span className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-emerald-300 sm:flex">
               <ShieldCheck size={12} /> Session unlocked
             </span>
+            <InstallAdminAppButton />
             <button onClick={onLock} className="btn-ghost !px-4 !py-2.5 !text-[10px]">
               <LogOut size={13} /> Lock
             </button>
