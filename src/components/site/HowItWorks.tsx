@@ -147,11 +147,11 @@ export default function HowItWorks() {
                   <span className="hiw-dot absolute -left-10 top-1 grid h-7 w-7 place-items-center rounded-full border border-gold/40 bg-obsidian sm:-left-14">
                     <span className="h-2 w-2 rounded-full bg-gold" />
                   </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold/80">
+                  <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-gold/80">
+                    <Icon size={13} strokeWidth={1.8} />
                     {step.meta}
                   </span>
-                  <h3 className="mt-3 flex items-center gap-3 font-display text-3xl uppercase text-white sm:text-4xl">
-                    <Icon size={24} className="text-gold" strokeWidth={1.5} />
+                  <h3 className="mt-3 font-display text-3xl uppercase text-white sm:text-4xl">
                     {step.title}
                   </h3>
                   <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-smoke">{step.copy}</p>
