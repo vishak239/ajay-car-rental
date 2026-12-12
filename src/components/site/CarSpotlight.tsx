@@ -277,50 +277,26 @@ export default function CarSpotlight({
                     className="relative"
                   >
                     <motion.div
-                      style={{ rotateX: 16, transformStyle: "preserve-3d", transformPerspective: 1200 }}
+                      style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }}
+                      className="relative"
                     >
-                      <motion.div
-                        style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }}
-                        className="relative"
-                      >
-                        {/* reflective showroom floor disc */}
-                        <div className="pointer-events-none absolute inset-x-0 bottom-[2%] z-0 mx-auto h-[190px] w-[94%]">
-                          <div className="absolute inset-0 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,214,140,0.26),rgba(245,158,11,0.10)_46%,transparent_74%)] blur-2xl" />
-                          <div className="absolute left-1/2 top-1/2 h-[44%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,250,236,0.62),rgba(255,224,150,0.20)_52%,transparent_78%)] blur-md" />
-                          <div className="absolute left-1/2 top-[52%] h-[26%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.34),transparent_70%)] blur-sm" />
-                          <div className="absolute left-1/2 top-1/2 h-px w-[72%] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-                        </div>
+                      {/* ambient stage lift behind the card — no masking of the photo */}
+                      <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[40px] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.14),rgba(245,158,11,0.04)_52%,transparent_74%)] blur-2xl" />
 
-                        {/* the car — lit for the showroom, edges dissolved into the floor */}
-                        <div
-                          className="relative z-10"
-                          style={{
-                            maskImage:
-                              "radial-gradient(ellipse 53% 47% at 52% 59%, #000 30%, rgba(0,0,0,0.55) 56%, transparent 79%)",
-                            WebkitMaskImage:
-                              "radial-gradient(ellipse 53% 47% at 52% 59%, #000 30%, rgba(0,0,0,0.55) 56%, transparent 79%)",
-                          }}
-                        >
+                      {/* crisp car card */}
+                      <div className="w-[340px] max-w-[86vw] overflow-hidden rounded-2xl border border-white/15 bg-carbon shadow-[0_44px_120px_-42px_rgba(0,0,0,0.95)] sm:w-[440px]">
+                        <div className="relative aspect-[16/10]">
                           <Image
                             src={carImageUrl(car.image, 1600)}
                             alt={car.name}
-                            width={1600}
-                            height={1000}
+                            fill
+                            sizes="(max-width: 640px) 340px, 440px"
                             priority
                             draggable={false}
-                            className="h-auto w-full select-none"
-                            style={{ filter: "brightness(1.22) contrast(1.34) saturate(1.04)" }}
+                            className="select-none object-cover"
                           />
-                          {/* dissolve the photo's backdrop into the showroom, keep the body lit */}
-                          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_44%_at_52%_60%,transparent_14%,rgba(7,7,9,0.72)_50%,#070709_78%)]" />
                         </div>
-
-                        {/* warm gold rim + underglow beneath the tires */}
-                        <div className="pointer-events-none absolute inset-x-0 bottom-[26%] z-20 mx-auto h-[130px] w-[70%] mix-blend-screen">
-                          <div className="absolute inset-0 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,196,64,0.42),rgba(245,158,11,0.14)_48%,transparent_76%)] blur-2xl" />
-                          <div className="absolute left-1/2 top-[52%] h-[44%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(255,232,170,0.75),rgba(245,158,11,0.22)_52%,transparent_80%)] blur-xl" />
-                        </div>
-                      </motion.div>
+                      </div>
                     </motion.div>
                   </div>
                 </motion.div>
