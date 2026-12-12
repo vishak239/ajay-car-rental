@@ -41,12 +41,6 @@ export default function Hero() {
           { yPercent: 0, rotate: 0, duration: 1.25, stagger: 0.13 },
           0.25
         )
-        .fromTo(
-          ".hero-rule",
-          { scaleX: 0 },
-          { scaleX: 1, transformOrigin: "left center", duration: 1 },
-          0.9
-        )
         .fromTo(".hero-copy", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1 }, 1)
         .fromTo(
           ".hero-cta > *",
@@ -144,9 +138,7 @@ export default function Hero() {
           ))}
         </h1>
 
-        <div className="hero-rule mt-8 h-px w-40 bg-gradient-to-r from-gold via-gold/50 to-transparent" />
-
-        <p className="hero-copy mt-7 max-w-xl text-[15px] leading-relaxed text-white/65 sm:text-base">
+        <p className="hero-copy mt-8 max-w-xl text-[15px] leading-relaxed text-white/65 sm:text-base">
           Handpicked machines, immaculate detailing, and a concierge that answers in
           minutes. From Himalayan switchbacks to city nights — your next chapter starts
           with the right keys.

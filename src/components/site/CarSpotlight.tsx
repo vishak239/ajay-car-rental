@@ -183,7 +183,6 @@ export default function CarSpotlight({
                 {car.name}
               </h2>
               <p className="mt-2 text-xs uppercase tracking-[0.22em] text-smoke">{car.category}</p>
-              <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-gold to-transparent lg:mx-0" />
               <p className="mt-5 text-[11px] leading-relaxed text-white/45">{car.tagline}</p>
               <div className="mt-6 lg:mt-8">
                 <p className="text-[10px] uppercase tracking-[0.28em] text-smoke">Price per day</p>
