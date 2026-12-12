@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight, Lock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { scrollToSection } from "@/lib/scroll";
 
 const LINKS = [
@@ -108,17 +107,9 @@ export default function Footer() {
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">
             © {new Date().getFullYear()} Ajay Car Rental · All rights reserved
           </p>
-          <div className="flex items-center gap-6">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-white/35">
-              Crafted for the road
-            </span>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40 transition hover:text-gold"
-            >
-              <Lock size={11} /> Admin
-            </Link>
-          </div>
+          <span className="text-[10px] uppercase tracking-[0.18em] text-white/35">
+            Crafted for the road
+          </span>
         </div>
       </div>
 
